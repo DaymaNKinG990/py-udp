@@ -1,0 +1,89 @@
+[build-system]
+requires = ["maturin>=1.4,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "py-udp"
+version = "0.1.0"
+description = "High-performance UDP networking library for Python with Rust backend"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "Ravil Shakerov", email = "xellaopromaster@yandex.ru"},
+]
+maintainers = [
+    {name = "Ravil Shakerov", email = "xellaopromaster@yandex.ru"},
+]
+keywords = ["udp", "networking", "rust", "async", "socket", "server", "client"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Internet",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Networking",
+]
+dependencies = [
+    "typing-extensions>=4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "mypy>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/py-udp"
+Documentation = "https://github.com/yourusername/py-udp#readme"
+Repository = "https://github.com/yourusername/py-udp"
+Issues = "https://github.com/yourusername/py-udp/issues"
+Changelog = "https://github.com/yourusername/py-udp/blob/main/CHANGELOG.md"
+
+[project.scripts]
+py-udp-server = "py_udp.examples.server_example:main"
+py-udp-client = "py_udp.examples.client_example:main"
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+module-name = "py_udp._py_udp"
+manylinux = "2_17"
+include = [
+    "py_udp/**/*.py",
+    "examples/**/*.py",
+    "tests/**/*.py",
+    "README.md",
+    "LICENSE",
+]
+
+[tool.maturin.dependencies]
+# These will be automatically included in the wheel
+typing-extensions = ">=4.0.0"
+
+[tool.black]
+line-length = 88
+target-version = ['py312']
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true 
+
+[dependency-groups]
+dev = [
+    "twine>=6.1.0",
+]
