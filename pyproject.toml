@@ -86,4 +86,5 @@ disallow_untyped_defs = true
 [dependency-groups]
 dev = [
     "twine>=6.1.0",
+    "maturin>=1.9.2",
 ]
