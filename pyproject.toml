@@ -43,11 +43,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/py-udp"
-Documentation = "https://github.com/yourusername/py-udp#readme"
-Repository = "https://github.com/yourusername/py-udp"
-Issues = "https://github.com/yourusername/py-udp/issues"
-Changelog = "https://github.com/yourusername/py-udp/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/DaymaNKinG990/py-udp"
+Documentation = "https://github.com/DaymaNKinG990/py-udp#readme"
+Repository = "https://github.com/DaymaNKinG990/py-udp"
+Issues = "https://github.com/DaymaNKinG990/py-udp/issues"
+Changelog = "https://github.com/DaymaNKinG990/py-udp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 py-udp-server = "py_udp.examples.server_example:main"

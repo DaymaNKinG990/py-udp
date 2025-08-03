@@ -2,10 +2,10 @@
 name = "py-udp"
 version = "0.1.0"
 edition = "2021"
-authors = ["Your Name <your.email@example.com>"]
+authors = ["Ravil Shakerov xellaopromaster@yandex.ru"]
 description = "High-performance UDP networking library for Python with Rust backend"
 license = "MIT"
-repository = "https://github.com/yourusername/py-udp"
+repository = "https://github.com/DaymaNKinG990/py-udp"
 keywords = ["udp", "networking", "python", "rust", "async"]
 categories = ["network-programming", "asynchronous", "api-bindings"]
 
