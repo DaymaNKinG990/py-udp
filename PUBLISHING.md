@@ -64,19 +64,7 @@ uv run twine upload target/wheels/*
 
 You'll be prompted for your PyPI credentials.
 
-## Using the Script
 
-Alternatively, use the provided script:
-
-```bash
-python publish.py
-```
-
-This script will:
-1. Check prerequisites
-2. Build the package
-3. Check the package
-4. Ask you what to do (Test PyPI, PyPI, or just build)
 
 ## Configuration
 

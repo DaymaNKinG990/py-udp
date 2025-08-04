@@ -185,3 +185,6 @@ Thumbs.db
 
 # uv
 *.lock
+
+Test Reporting
+*.html

@@ -18,12 +18,12 @@ pub enum UdpError {
 
 /// UDP server implementation with Python bindings
 pub struct UdpServer {
-    socket: Option<Arc<UdpSocket>>,
-    runtime: Runtime,
-    handlers: Arc<Mutex<HashMap<String, PyObject>>>,
-    is_running: Arc<Mutex<bool>>,
-    task_handle: Option<JoinHandle<()>>,
-    sender: Option<mpsc::UnboundedSender<(Vec<u8>, String)>>,
+    pub(crate) socket: Option<Arc<UdpSocket>>,
+    pub(crate) runtime: Runtime,
+    pub(crate) handlers: Arc<Mutex<HashMap<String, PyObject>>>,
+    pub(crate) is_running: Arc<Mutex<bool>>,
+    pub(crate) task_handle: Option<JoinHandle<()>>,
+    pub(crate) sender: Option<mpsc::UnboundedSender<(Vec<u8>, String)>>,
 }
 
 impl UdpServer {
@@ -81,16 +81,19 @@ impl UdpServer {
                                 let data = buf[..len].to_vec();
                                 let src_addr = src.to_string();
                                 
-                                // Handle message in Python
-                                Python::with_gil(|py| {
-                                    if let Ok(handlers) = handlers.lock() {
-                                        if let Some(handler) = handlers.get("message") {
-                                            let args = (data, src_addr);
-                                            if let Err(e) = handler.call1(py, args) {
-                                                eprintln!("Error calling message handler: {:?}", e);
+                                // Handle message in Python - use spawn_blocking to avoid GIL issues
+                                let handlers_clone = handlers.clone();
+                                tokio::task::spawn_blocking(move || {
+                                    Python::with_gil(|py| {
+                                        if let Ok(handlers) = handlers_clone.lock() {
+                                            if let Some(handler) = handlers.get("message") {
+                                                let args = (data, src_addr);
+                                                if let Err(e) = handler.call1(py, args) {
+                                                    eprintln!("Error calling message handler: {:?}", e);
+                                                }
                                             }
                                         }
-                                    }
+                                    });
                                 });
                             }
                             Err(e) => {
@@ -164,12 +167,28 @@ impl UdpServer {
             ))
         }
     }
+
+    pub fn local_addr(&self) -> PyResult<String> {
+        if let Some(socket) = &self.socket {
+            let runtime = &self.runtime;
+            runtime.block_on(async {
+                let addr = socket.local_addr().map_err(|e| {
+                    PyErr::new::<pyo3::exceptions::PyOSError, _>(e.to_string())
+                })?;
+                Ok(addr.to_string())
+            })
+        } else {
+            Err(PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(
+                "Socket not bound. Call bind() first.",
+            ))
+        }
+    }
 }
 
 /// UDP client implementation with Python bindings
 pub struct UdpClient {
-    socket: Option<UdpSocket>,
-    runtime: Runtime,
+    pub(crate) socket: Option<UdpSocket>,
+    pub(crate) runtime: Runtime,
 }
 
 impl UdpClient {
@@ -244,8 +263,8 @@ fn _py_udp(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
 }
 
 #[pyclass]
-struct PyUdpServer {
-    inner: UdpServer,
+pub(crate) struct PyUdpServer {
+    pub(crate) inner: UdpServer,
 }
 
 #[pymethods]
@@ -280,11 +299,15 @@ impl PyUdpServer {
     fn send_to(&self, data: &[u8], addr: &str) -> PyResult<usize> {
         self.inner.send_to(data, addr)
     }
+
+    fn local_addr(&self) -> PyResult<String> {
+        self.inner.local_addr()
+    }
 }
 
 #[pyclass]
-struct PyUdpClient {
-    inner: UdpClient,
+pub(crate) struct PyUdpClient {
+    pub(crate) inner: UdpClient,
 }
 
 #[pymethods]
@@ -310,11 +333,11 @@ impl PyUdpClient {
 }
 
 #[pyfunction]
-fn create_udp_server() -> PyResult<PyUdpServer> {
+pub(crate) fn create_udp_server() -> PyResult<PyUdpServer> {
     PyUdpServer::new()
 }
 
 #[pyfunction]
-fn create_udp_client() -> PyResult<PyUdpClient> {
+pub(crate) fn create_udp_client() -> PyResult<PyUdpClient> {
     PyUdpClient::new()
 } 

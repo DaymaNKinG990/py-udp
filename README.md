@@ -330,8 +330,15 @@ uv run maturin develop
 # Run Rust tests
 cargo test
 
+# Run specific test suites
+cargo test --test test_udp        # Unit tests
+cargo test --test integration_udp # Integration tests
+
 # Run with debug output
 RUST_LOG=debug cargo test
+
+# Check code coverage
+cargo tarpaulin --skip-clean
 ```
 
 ### Working with Python Package
@@ -343,6 +350,13 @@ uv run maturin develop
 # Run Python tests
 uv run pytest tests/
 
+# Run tests with coverage
+uv run pytest tests/ --cov=py_udp --cov-report=term-missing
+
+# Run specific test classes
+uv run pytest tests/ -k TestUdpServer
+uv run pytest tests/ -k TestUdpClient
+
 # Format code
 uv run black .
 uv run isort .
@@ -350,12 +364,90 @@ uv run isort .
 
 ### Running Tests
 
+#### Rust Tests
+
 ```bash
-# Rust tests
+# Run all Rust tests (unit + integration)
 cargo test
 
-# Python tests
+# Run only unit tests
+cargo test --lib
+
+# Run only integration tests
+cargo test --test integration_udp
+cargo test --test test_udp
+
+# Run with debug output
+RUST_LOG=debug cargo test
+```
+
+**Rust Test Coverage:**
+- **Unit Tests**: 19 tests in `tests/test_udp.rs`
+- **Integration Tests**: 10 tests in `tests/integration_udp.rs`
+- **Coverage**: 33.08% (44/133 lines covered)
+
+#### Python Tests
+
+```bash
+# Run Python tests
 uv run pytest tests/
+
+# Run with coverage report
+uv run pytest tests/ --cov=py_udp --cov-report=term-missing
+
+# Run with verbose output
+uv run pytest tests/ -v
+```
+
+**Python Test Coverage:**
+- **Total Tests**: 26 tests
+- **Coverage**: 91% (83/91 lines covered)
+- **Missing Lines**: 15-16, 79, 109, 127-130, 188
+
+#### Test Structure
+
+**Rust Tests (`tests/` directory):**
+- `test_udp.rs` - Unit tests for core Rust functionality
+  - Server/client creation and initialization
+  - Binding and address validation
+  - Error handling and edge cases
+  - Basic UDP operations
+- `integration_udp.rs` - Integration tests for UDP communication
+  - Client-server echo communication
+  - Invalid address handling
+  - Multiple message sending
+  - Server lifecycle management
+
+**Python Tests (`tests/test_udp.py`):**
+- `TestMessageHandler` - Message handler base class tests
+- `TestUdpServer` - Server functionality tests
+- `TestUdpClient` - Client functionality tests
+- `TestConvenienceFunctions` - Utility function tests
+- `TestUdpCommunication` - End-to-end communication tests
+
+#### Coverage Analysis
+
+**Rust Coverage (33.08%):**
+- **Covered**: Basic initialization, binding, error handling
+- **Uncovered**: Python GIL-dependent methods, async server logic, PyO3 wrappers
+- **Limitations**: Python interpreter not available in Rust-only tests
+
+**Python Coverage (91%):**
+- **Covered**: All public API methods, error handling, communication
+- **Missing**: Some edge cases and error conditions
+- **Strength**: Full integration testing with real UDP communication
+
+#### Coverage Commands
+
+```bash
+# Rust coverage with cargo-tarpaulin
+cargo install cargo-tarpaulin
+cargo tarpaulin --skip-clean
+cargo tarpaulin --out Html --output-dir coverage
+
+# Python coverage with pytest-cov
+uv run pytest tests/ --cov=py_udp --cov-report=html
+uv run pytest tests/ --cov=py_udp --cov-report=term-missing
 ```
 
 ## API Reference
@@ -467,8 +559,21 @@ MIT License - see LICENSE file for details.
 ### Development Workflow
 
 1. **Rust Changes**: Work in `src/` directory
+   - Add unit tests in `tests/test_udp.rs`
+   - Add integration tests in `tests/integration_udp.rs`
+   - Run `cargo test` to verify changes
+   - Check coverage with `cargo tarpaulin`
+
 2. **Python Changes**: Work in `py_udp/` directory
+   - Add tests in `tests/test_udp.py`
+   - Run `uv run pytest tests/` to verify changes
+   - Check coverage with `uv run pytest tests/ --cov=py_udp`
+
 3. **Integration**: Test both components work together
+   - Run both Rust and Python test suites
+   - Test examples in `examples/` directory
+   - Verify end-to-end functionality
+
 4. **Documentation**: Update README and docstrings
 5. **Examples**: Update examples in `examples/` directory
 

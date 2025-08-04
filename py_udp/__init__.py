@@ -113,7 +113,21 @@ class UdpServer:
         """Get server address."""
         if not self._bound:
             raise RuntimeError("Server not bound")
-        return (self._host, self._port)
+        
+        # Get the real address from the socket
+        try:
+            addr_str = self._server.local_addr()
+            # Parse address string like "127.0.0.1:12345"
+            if ':' in addr_str:
+                host, port_str = addr_str.rsplit(':', 1)
+                port = int(port_str)
+                return (host, port)
+            else:
+                # Fallback to stored values
+                return (self._host, self._port)
+        except Exception:
+            # Fallback to stored values if getting real address fails
+            return (self._host, self._port)
 
 
 class UdpClient:
